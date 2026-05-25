@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salon Review Manager</title>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efeb;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.2);
+    --text: #1a1a1a;
+    --text2: #555;
+    --text3: #888;
+    --accent: #534AB7;
+    --accent-light: #EEEDFE;
+    --accent-dark: #3C3489;
+    --accent-text: #3C3489;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --blue-link: #185FA5;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --surface: #252525;
+      --surface2: #2f2f2f;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --text: #f0f0f0;
+      --text2: #aaa;
+      --text3: #666;
+      --accent-light: #2a2660;
+      --accent-text: #a9a4f0;
+      --blue-bg: #0c2540;
+      --blue-text: #90c4f5;
+      --blue-link: #6ab0f0;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .screen { display: none; max-width: 520px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .screen.active { display: block; }
+
+  /* ── Header ── */
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.25rem; }
+  .topbar-title { font-size: 20px; font-weight: 600; color: var(--text); }
+  .topbar-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .icon-btn {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 8px 13px;
+    cursor: pointer;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface2); }
+  .icon-btn svg { width: 16px; height: 16px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .divider-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  /* ── Chips ── */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    border: 0.5px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 10px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+    transition: background 0.12s;
+  }
+  .btn-secondary:hover { background: var(--surface2); }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 1.1rem;
+    font-family: inherit;
+  }
+  .back-btn:hover { color: var(--text); }
+  .back-btn svg { width: 16px; height: 16px; }
+
+  /* ── QR section ── */
+  .qr-center { text-align: center; }
+  .qr-wrap {
+    background: #fff;
+    display: inline-block;
+    padding: 14px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; justify-content: center; }
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
+    font-weight: 500;
+  }
+  .meta-tag svg { width: 12px; height: 12px; }
+  .review-preview {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text2);
+    border: 0.5px solid var(--border);
+    margin-bottom: 6px;
+    font-style: italic;
+    text-align: left;
+  }
+  .counter { font-size: 11px; color: var(--text3); text-align: right; margin-bottom: 8px; }
+  .tip { font-size: 12px; color: var(--text3); margin-top: 10px; }
+
+  /* ── Settings ── */
+  .settings-section { margin-bottom: 1.1rem; }
+  .settings-section:not(:last-child) { padding-bottom: 1rem; border-bottom: 0.5px solid var(--border); }
+  .settings-section h3 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; min-height: 28px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+  }
+  .tag-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+  }
+  .tag-del:hover { color: #D85A30; }
+  .tag-del svg { width: 14px; height: 14px; }
+  .add-row { display: flex; gap: 6px; }
+  .add-row input {
+    flex: 1;
+    font-size: 14px;
+    padding: 8px 11px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+  }
+  .add-row input:focus { border-color: var(--accent); }
+  .add-row button {
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .add-row button:hover { background: var(--surface2); }
+  .add-row button svg { width: 14px; height: 14px; }
+
+  /* ── Customer screen ── */
+  .cust-hero { text-align: center; margin-bottom: 1.25rem; }
+  .cust-icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+  }
+  .cust-icon svg { width: 26px; height: 26px; color: var(--accent); }
+  .cust-title { font-size: 20px; font-weight: 600; margin-bottom: 3px; }
+  .cust-sub { font-size: 13px; color: var(--text2); }
+  .stars { font-size: 32px; text-align: center; letter-spacing: 3px; margin: 8px 0 4px; }
+  .review-big {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 15px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    border: 0.5px solid var(--border);
+    margin: 12px 0;
+  }
+  .google-box {
+    background: var(--blue-bg);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: none;
+    margin-bottom: 10px;
+  }
+  .google-box p { font-size: 13px; color: var(--blue-text); margin-bottom: 5px; }
+  .google-box a { color: var(--blue-link); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .google-box a:hover { text-decoration: underline; }
+  .own-section { margin-top: 10px; text-align: center; }
+  .own-toggle {
+    background: none; border: none; color: var(--text2);
+    font-size: 13px; cursor: pointer; text-decoration: underline;
+    font-family: inherit;
+  }
+  .own-textarea {
+    width: 100%; min-height: 80px; resize: vertical; font-size: 14px;
+    padding: 10px; border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--surface2); color: var(--text);
+    font-family: inherit; margin-top: 8px; display: none; outline: none;
+  }
+  .own-textarea:focus { border-color: var(--accent); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: var(--accent-dark); color: #fff;
+    padding: 9px 22px; border-radius: var(--radius-pill);
+    font-size: 13px; font-weight: 500;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s; z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── Separator ── */
+  .sep { height: 0.5px; background: var(--border); margin: 1rem 0; }
+
+  /* ── Print helper ── */
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+    .qr-wrap { border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ MANAGER SCREEN ════════════════ -->
+<div class="screen active" id="manager-screen">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Review manager</div>
+      <div class="topbar-sub">Select services &amp; staff, generate QR</div>
+    </div>
+    <button class="icon-btn no-print" onclick="showSettings()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Services , select one or more</div>
+    <div class="chip-group" id="service-chips"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Staff , select one or more</div>
+    <div class="divider-label" id="stylist-label">Stylists</div>
+    <div class="chip-group" id="stylist-chips"></div>
+    <div class="divider-label" id="beautician-label" style="margin-top:10px">Beauticians</div>
+    <div class="chip-group" id="beautician-chips"></div>
+  </div>
+
+  <button class="btn-primary no-print" id="gen-btn" onclick="generateQR()" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M17 17h3v3h-3z"/><path d="M14 17h0"/><path d="M17 14h0"/></svg>
+    Generate QR code
+  </button>
+
+  <div class="card" id="qr-section" style="display:none;margin-top:0.9rem">
+    <div class="section-label" style="text-align:center">Show this to your customer</div>
+    <div class="qr-center">
+      <div class="qr-wrap"><div id="qr-canvas"></div></div>
+      <div class="meta-row" id="meta-row"></div>
+    </div>
+    <div class="counter" id="review-counter"></div>
+
+    <div class="section-label" style="margin-top:4px">Review text , edit if needed</div>
+    <textarea id="review-edit" oninput="onReviewEdit()" style="width:100%;min-height:90px;resize:vertical;font-size:14px;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-family:var(--font-sans);line-height:1.6;outline:none;box-sizing:border-box;margin-bottom:8px"></textarea>
+
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="btn-secondary no-print" onclick="regenReview()" style="flex:1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.59"/></svg>
+        Different review
+      </button>
+      <button class="btn-secondary no-print" onclick="window.print()" style="flex:1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print QR
+      </button>
+    </div>
+    <p class="tip no-print" style="text-align:center">Customer scans this QR → sees their review → posts to Google</p>
+  </div>
+</div>
+
+<!-- ════════════════ SETTINGS SCREEN ════════════════ -->
+<div class="screen" id="settings-screen">
+  <button class="back-btn" onclick="saveSettings()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Save &amp; back
+  </button>
+  <div class="topbar" style="margin-bottom:.75rem">
+    <div>
+      <div class="topbar-title">Settings</div>
+      <div class="topbar-sub">Edit staff names and services</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="settings-section">
+      <h3>Your Netlify URL <span style="font-size:11px;font-weight:400;color:var(--color-text-tertiary)">(required for QR scanning)</span></h3>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Paste your Netlify or GitHub Pages URL here. QR codes will link customers to this page.</p>
+      <input type="url" id="hosted-url" placeholder="https://your-salon.netlify.app"
+        style="width:100%;font-size:14px;padding:8px 11px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-family:var(--font-sans);outline:none;box-sizing:border-box"
+        oninput="localStorage.setItem('salon_url', this.value)">
+    </div>
+    <div class="settings-section">
+      <h3>Stylists</h3>
+      <div class="tag-list" id="stylist-tag-list"></div>
+      <div class="add-row">
+        <input type="text" id="new-stylist" placeholder="Add stylist name..." onkeydown="if(event.key==='Enter')addStaff('stylist')">
+        <button onclick="addStaff('stylist')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+    </div>
+    <div class="settings-section">
+      <h3>Beauticians</h3>
+      <div class="tag-list" id="beautician-tag-list"></div>
+      <div class="add-row">
+        <input type="text" id="new-beautician" placeholder="Add beautician name..." onkeydown="if(event.key==='Enter')addStaff('beautician')">
+        <button onclick="addStaff('beautician')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+    </div>
+    <div class="settings-section" style="border:none;margin:0;padding:0">
+      <h3>Services</h3>
+      <div class="tag-list" id="service-tag-list"></div>
+      <div class="add-row">
+        <input type="text" id="new-service" placeholder="Add service..." onkeydown="if(event.key==='Enter')addService()">
+        <button onclick="addService()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ CUSTOMER SCREEN ════════════════ -->
+<div class="screen" id="customer-screen">
+  <div class="cust-hero">
+    <div class="cust-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+    <div class="cust-title">Thank you for visiting!</div>
+    <div class="cust-sub">Help others find us , leave a quick Google review</div>
+  </div>
+
+  <div class="card">
+    <div class="stars">⭐⭐⭐⭐⭐</div>
+    <div class="section-label" style="text-align:center;margin-top:6px">Your review is ready</div>
+    <div class="review-big" id="cust-review-text"></div>
+
+    <button class="btn-primary" id="post-btn" onclick="postReview()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+      Post this review on Google
+    </button>
+
+    <div class="google-box" id="google-box">
+      <p>✅ Review copied to clipboard! Tap below to open Google, then paste &amp; click "Post":</p>
+      <a href="https://g.page/r/CSR7f7D1qP1BEBM/review" target="_blank" rel="noopener">Open Google Reviews →</a>
+    </div>
+
+    <div class="own-section">
+      <button class="own-toggle" onclick="toggleOwn()">Prefer to write your own review?</button>
+      <textarea class="own-textarea" id="own-textarea" placeholder="Write your own review here..."></textarea>
+      <button class="btn-primary" id="own-post-btn" style="display:none;margin-top:8px" onclick="postOwn()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+        Post my review on Google
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GOOGLE_URL = "https://g.page/r/CSR7f7D1qP1BEBM/review";
+const PAGE_URL = window.location.href.split('?')[0];
+
+// ── State (persisted to localStorage) ──
+function loadState() {
+  try {
+    const saved = localStorage.getItem('salon_state');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return null;
+}
+
+function saveStateToStorage() {
+  try { localStorage.setItem('salon_state', JSON.stringify(state)); } catch(e) {}
+}
+
+const defaults = {
+  stylists: ["Raju","Pooja","Srishant","Ravi"],
+  beauticians: ["Saraswati","Prashu"],
+  services: ["Hair cut","Hair spa","Global hair colour","Balayage","Global highlights",
+    "Waxing","Manicure","Pedicure","Blow dry","Facial","Nail extensions",
+    "Nail art","Gel polish","Biotin treatment","Botox hair treatment"],
+  selectedServices: [],
+  selectedStaff: [],
+  curIdx: 0,
+  curReview: ""
+};
+
+const saved = loadState();
+const state = saved ? {...defaults, ...saved, selectedServices:[], selectedStaff:[], curReview:""} : {...defaults};
+
+// ── 300 Reviews (20 per service) ──
+const reviews = {
+"Hair cut":["Got my hair cut done by {name} and I must say the result was superb. Very neat and clean finish. Highly recommended to everyone.","I have been getting my hair cut here for the past few months and {name} always does a fantastic job. No complaints at all. Will definitely come back.","{name} understood exactly what I wanted without me having to explain too much. The hair cut came out really well. Very happy with it.","Excellent hair cut by {name}. The shape is perfect and suits my face very well. Staff are very friendly and the place is very clean.","I was a bit nervous to try a new salon but {name} made me feel comfortable. The hair cut is very good and I am getting many compliments.","{name} did a superb job with my hair cut. Very professional in the approach and the finishing was really neat. Worth every rupee.","The hair cut {name} gave me is honestly the best I have had in a long time. Very precise and clean. I am very satisfied with the result.","I came here on recommendation from my colleague and {name} did not disappoint at all. The hair cut is exactly what I asked for. 10 out of 10.","{name} is very skilled. My hair was looking very good after the cut and the style suited me very well. Will surely recommend to my friends and family.","Had my hair cut done by {name} and the experience was very good from start to finish. They took proper time and the result was excellent.","Very happy with my hair cut. {name} gave very good suggestions about what style would suit my face and the end result was really nice.","{name} handled my thick and unruly hair very well. The cut came out very neat and manageable. I have been coming back regularly ever since.","The precision of {name}'s hair cut is something else. Every layer is placed properly and the overall look is very polished. Highly recommended.","I showed {name} a reference photo and they matched it almost perfectly. Very impressed with the skill level here. Will come back for sure.","Superb hair cut by {name}. My hair feels so light and healthy after the cut. The technique is very good and the result speaks for itself.","{name} is very talented and knows their job well. My hair cut came out looking very stylish and got many compliments at my office.","I have tried many salons in Bengaluru but this one is genuinely the best. {name} does a very clean and proper hair cut every single time.","Very professional service by {name}. They listened to what I wanted and delivered exactly that. The hair cut is looking very nice. Thank you.","{name} did an outstanding job with my hair cut. The consultation was very thorough and the final result was better than what I expected.","Fantastic hair cut by {name}. I was very happy when I saw the result in the mirror. Clean, neat and very stylish. Absolutely worth it."],
+"Hair spa":["The hair spa done by {name} was absolutely wonderful. My hair is feeling so soft and healthy after a long time. Very satisfied with the result.","I had the hair spa treatment done by {name} and the difference is very noticeable. My hair was very dry before and now it is so smooth and shiny.","{name} did a superb job with the hair spa. The scalp massage was very relaxing and my hair is looking very healthy and glossy now.","Excellent hair spa experience. {name} was very knowledgeable about what products to use for my hair type. The result has been really impressive.","I had not done a hair spa in a very long time and {name} made the whole experience very comfortable and relaxing. My hair is looking superb.","The hair spa done by {name} has made such a big difference to my hair. The dryness and frizz is almost gone. Very happy with the outcome.","{name} is very skilled with the hair spa treatment. They took proper time and used good quality products. My hair is thanking me for it.","Very relaxing hair spa experience at this salon. {name} gave a wonderful scalp massage and the conditioning treatment was very effective.","My hair was very damaged due to excessive heat styling. After the hair spa by {name} it is looking so much better and healthier. Highly recommend.","{name} did a fantastic hair spa treatment. The steam, the mask and the massage were all done very well. My hair feels like new.","I was referred here by my friend for the hair spa and {name} did not disappoint at all. The results lasted almost three weeks. Very impressed.","The hair spa here is really worth the money. {name} customised the treatment based on my hair concerns and the results were very good.","Very professional hair spa treatment by {name}. My hair is looking so much more shiny and manageable after the treatment. 10 out of 10.","{name} explained everything about the hair spa before starting which I really appreciated. The result was exactly what they had promised.","Superb hair spa by {name}. I have been getting so many compliments about my hair since the treatment. Definitely coming back next month.","The hair spa done by {name} was a very relaxing experience. My scalp felt so refreshed and my hair has been behaving so well since then.","{name} is very gentle and thorough with the hair spa. My sensitive scalp had no issues at all and the results have been outstanding.","I have been coming here for hair spa regularly now because the results by {name} are always consistently very good. Highly recommended.","Excellent hair spa treatment done by {name}. The deep conditioning has completely transformed my hair. Very satisfied. Will come back again.","The hair spa experience was very good overall. {name} is very skilled and my hair is looking so much healthier and more nourished now."],
+"Global hair colour":["Got my global hair colour done by {name} and I am absolutely loving it. The colour came out exactly as I wanted. Very happy with the result.","{name} did a superb job with my global hair colour. Very even application and the shade is perfect. Getting so many compliments at work.","I was nervous about colouring my hair but {name} made me feel very comfortable throughout. The global hair colour is looking beautiful.","Excellent global hair colour done by {name}. No patchiness at all and the colour is lasting very well even after multiple washes. Highly recommend.","{name} is very skilled with hair colour. My global colour came out looking so rich and natural. I am very satisfied with the outcome.","The global hair colour done by {name} has completely changed my look for the better. Very professional job and excellent finishing.","I went quite dark with my global colour and {name} did it beautifully. The result is very glossy and natural looking. Love it so much.","{name} did a very good consultation before the colour which I really appreciated. The global hair colour came out exactly as discussed.","Very impressed with the global hair colour done by {name}. The colour is so vibrant and even and it has lasted really well. Worth the price.","The global hair colour treatment by {name} is excellent. My grey coverage is perfect and the colour looks very natural. Thank you so much.","{name} matched the exact shade I showed in my reference photo. The global colour is looking very rich and beautiful. Very happy customer.","Superb global hair colour by {name}. My hair is looking so shiny and healthy after the treatment. The colour suits my complexion very well.","I have been getting my global colour done here for many months now and {name} always delivers excellent results. Highly recommended.","The global hair colour by {name} is very long lasting. It is still looking very vibrant after four weeks. Very good quality products used.","{name} did a fantastic job with my global hair colour. Very precise application and the gloss treatment at the end made it extra beautiful.","Excellent service by {name}. The global hair colour came out very well and my hair is looking so much more vibrant and healthy. Love it.","Very professional and skilled colourist. {name} covered all my greys perfectly and the colour looks very natural and beautiful. 10 on 10.","I had a very good experience getting my global hair colour done by {name}. Superb result and very reasonable for the quality of work.","The global hair colour by {name} is absolutely gorgeous. So even and shiny. I was getting compliments all day at my sister's wedding.","Highly recommended for global hair colour. {name} is very talented and the results are always outstanding. Very happy with this salon."],
+"Balayage":["The balayage done by {name} is absolutely stunning. Looks so natural like I have been out in the sun. Getting so many compliments everywhere.","{name} did a superb balayage for me. The colour blending is very beautiful and suits my skin tone very well. Highly recommended.","I had wanted to try balayage for a very long time and {name} did not disappoint at all. The result is looking so natural and gorgeous.","Excellent balayage by {name}. The placement of highlights is very thoughtful and the overall look is very elegant and stylish.","{name} understood exactly what kind of balayage I wanted and delivered it perfectly. Very talented colourist. Worth every rupee.","The balayage done by {name} has made my hair look so beautiful and dimensional. Many friends have asked where I got it done.","I am very happy with my balayage done by {name}. The colour transitions are very smooth and natural looking. Love the result so much.","{name} did a fantastic balayage for me. Even as it grows out it will still look very nice because the placement was done so properly.","Very impressed with {name}'s balayage skills. My hair is looking so warm and glowy. It looks like naturally lightened hair. Superb.","The balayage by {name} is one of the best beauty decisions I have made. My hair is looking so much more vibrant and alive now.","{name} is very skilled at balayage. They took proper time with each section and the result is a very natural and beautiful colour.","Superb balayage experience at this salon. {name} recommended the perfect tones for my hair and the result exceeded my expectations.","I was very nervous about going lighter but {name} did such a gentle and natural balayage that it looks completely like my natural hair.","The balayage done by {name} is very even and beautifully blended. No harsh lines at all. My hair looks very sun kissed and natural.","Excellent balayage by {name}. My hair has so much more dimension and movement now. Everybody at my workplace is asking about it.","{name} did a very beautiful balayage for me. The warm tones suit my complexion perfectly. I am feeling so much more confident now.","I have seen many balayage results in Bengaluru but the work done by {name} is genuinely in a different class. Absolutely stunning.","Very happy with my balayage from {name}. The colour is looking gorgeous in every type of lighting. Very satisfied with the outcome.","{name} took the time to properly understand what I wanted before starting the balayage. The final result was better than expected.","The balayage by {name} has transformed my look completely. So many people have asked if it is natural. That is how good the job is."],
+"Global highlights":["The global highlights done by {name} have come out beautifully. Very bright and even throughout. My hair is looking so much more vibrant.","{name} did a superb job with my global highlights. The foil work is very precise and the colour lift is exactly what I was looking for.","I am very happy with my global highlights done by {name}. The tone is very warm and natural looking. Getting lots of compliments.","Excellent global highlights by {name}. Very even application and the toning at the end made the colour look so clean and glossy.","{name} was very patient during the highlights process and the result was outstanding. My hair is looking so bright and healthy now.","The global highlights done by {name} have made such a big difference to my look. My hair feels so much more alive and vibrant now.","Very impressed with {name}'s skill in doing global highlights. Every section was done very precisely. The result is looking superb.","{name} matched the highlight shade from my reference photo very accurately. The colour is very natural and beautiful. Highly recommend.","I had my global highlights done by {name} for the first time and I am so glad I tried. The result is absolutely gorgeous. Thank you.","The global highlights by {name} are very well done. The brightness it adds to my face is incredible. Many compliments from family.","{name} gave me very good advice about what tone of highlights would suit my complexion. The final result was perfect. 10 on 10.","Superb global highlights done by {name}. My dark hair is looking so beautifully brightened. The result is very natural and classy.","Very professional highlight service by {name}. No overlapping, no patchiness. Just a very clean and even result. Highly recommended.","I have been getting global highlights done here for many months. {name} consistently delivers excellent results every single time.","The global highlights by {name} have lasted very well. Still looking very bright and fresh even after many weeks. Very good quality.","{name} is very talented with highlights. My hair is looking so much more dimensional and beautiful after the treatment. Love it.","Excellent global highlights experience at this salon. {name} took very good care and the end result is stunning. Highly recommend.","The highlights done by {name} are very natural looking in all lighting conditions. The tone is perfect for my skin. Very satisfied.","{name} did a wonderful job with my global highlights. The colour is very vibrant and my hair is looking so full of life. Thank you.","Very happy with global highlights from {name}. The brightness and warmth it adds to my overall look is just fantastic. Will return."],
+"Waxing":["The waxing done by {name} is very professional and hygienic. Minimal discomfort and very smooth results. Will definitely come back.","{name} made my waxing appointment very comfortable. Very gentle technique and the results are lasting so well. Highly recommended.","I have tried many places for waxing in Bengaluru and this salon is genuinely the best. {name} does a very thorough and clean job.","Excellent waxing service by {name}. Very hygienic and professional. The results are very smooth and have lasted much longer than expected.","{name} is very good at waxing. She made me feel very comfortable and the results are very clean and neat. No irritation at all.","Very satisfied with the waxing done by {name}. Quick, efficient and very smooth results. The hygiene standards here are very good.","The waxing experience at this salon is very good. {name} is very professional and the results are always clean and long lasting.","{name} gave very good aftercare advice after the waxing which I really appreciated. The results are very smooth. Will come back.","I was very nervous about waxing for the first time but {name} was very calm and reassuring. The result was excellent. Thank you.","Superb waxing done by {name}. Very fast and efficient without compromising on quality. My skin is feeling very smooth and clean.","The waxing here is very reasonably priced and {name} does a very thorough job. No missed patches at all. Highly recommended.","{name} is very skilled at waxing and understands how to make the experience comfortable. Results are always very good. 10 on 10.","Very professional waxing service. {name} maintains very high hygiene standards and the results are very clean. Will keep coming back.","I have been coming here for waxing for many months now. {name} always does a very consistent and excellent job. Highly recommended.","The waxing done by {name} is very good quality. The results lasted much longer than what I was getting at my previous salon.","{name} is very gentle but thorough with waxing. No complaints at all. My skin is very smooth and the results are very long lasting.","Excellent waxing experience. {name} is very professional and courteous. The salon is very clean and hygienic. Will recommend to all.","Very happy with the waxing done by {name}. Very minimal discomfort and the results are superb. The products used are also very good.","The waxing by {name} is always very consistent in quality. Every appointment is clean, quick and smooth. Really good service.","Highly recommended for waxing. {name} is very experienced and the results are very smooth and long lasting. Worth every rupee."],
+"Manicure":["The manicure done by {name} is absolutely gorgeous. Very neat finish and the colour is exactly what I chose. Very happy with it.","{name} did a superb manicure for me. The shaping is very precise and the polish application is so even. Getting many compliments.","Very satisfied with my manicure done by {name}. The cuticle work was very thorough and the finish is very clean and professional.","Excellent manicure by {name}. The hand massage was very relaxing and my nails came out looking so neat and beautiful. Thank you.","I have been getting manicures done by {name} for a few months now and the quality is always very consistent and excellent.","{name} understood what kind of nail shape I wanted without me having to explain too much. The manicure result was superb.","Very professional manicure service. {name} took proper time and care with every nail. The result is lasting very well. 10 on 10.","The manicure done by {name} is very long lasting. It has been almost two weeks and not a single chip. Highly recommended to all.","{name} suggested a colour that I was not sure about initially but it came out looking absolutely beautiful. Very happy with it.","Superb manicure experience. {name} is very attentive and the hand massage included was so relaxing. My nails look very beautiful.","I was very impressed with the manicure done by {name}. Every nail is perfectly shaped and the polish is applied so neatly.","Very good manicure by {name}. The products used here are clearly of very good quality because the result is lasting so well.","{name} did a fantastic manicure. My nails are looking very elegant and polished. I am getting compliments at my office daily.","The manicure by {name} is very value for money. The quality of work is outstanding and the experience is very relaxing.","Excellent nail care and shaping by {name}. The finish is very professional and my hands are looking so well groomed. Thank you.","Very happy with my manicure from {name}. The attention to detail is really impressive. My nails have never looked this good.","{name} gave me the nicest manicure I have had in Bengaluru. Very neat, very clean and very long lasting. Highly recommended.","I booked a manicure here after seeing my friend's nails and {name} delivered the same excellent quality. Very satisfied.","Superb manicure done by {name}. The colour is so vibrant and the finish is very neat. My hands are looking very beautiful.","The manicure by {name} is outstanding. Very professional from start to finish. Will definitely keep coming back every month."],
+"Pedicure":["The pedicure done by {name} was absolutely wonderful. My feet are feeling so soft and the nails look very neat and clean.","{name} did a superb pedicure. The scrubbing and massage were very thorough and my feet are feeling completely rejuvenated.","I had a very good pedicure experience with {name}. Very relaxing and the results are excellent. My feet are feeling like new.","Excellent pedicure done by {name}. Very thorough job from the soak to the polish. My feet have not looked this good in years.","{name} gave me the most relaxing pedicure. The foot and leg massage was excellent and my nails are looking very neat.","Very satisfied with the pedicure done by {name}. The heel treatment was very effective and my skin is feeling very smooth now.","The pedicure experience at this salon is very good. {name} takes proper time and the results are always very thorough.","{name} did a superb pedicure for me before my wedding function. My feet were looking absolutely beautiful. Highly recommended.","I came in with very neglected feet and {name} did a fantastic pedicure. The transformation was really impressive. Thank you.","The pedicure done by {name} is very good value for money. The quality of service is very high and the result lasted very well.","{name} is very skilled at pedicure. The shaping and polish application is very neat and the massage was extremely relaxing.","Very professional pedicure by {name}. Highly hygienic and the products used are very good quality. Will come back regularly.","Excellent pedicure done by {name}. My feet were very dry and cracked and the treatment has made them look and feel so soft.","I have been coming here for pedicure for many months. {name} consistently does an excellent and very thorough job. 10 on 10.","The pedicure by {name} is very relaxing and the results are very long lasting. My nails are still looking fresh after many weeks.","{name} took very good care of my feet during the pedicure. Very attentive and thorough. Highly recommended to everyone.","Superb pedicure experience with {name}. The salon is very clean and hygienic and the service is very professional. Love it.","Very happy with the pedicure done by {name}. The foot massage was so relaxing and my feet are looking and feeling wonderful.","The pedicure here is excellent. {name} is very skilled and takes proper time with every step. Very satisfied with the result.","Highly recommended for pedicure. {name} is very experienced and the results are always superb. Worth every single rupee."],
+"Blow dry":["The blow dry done by {name} is absolutely stunning. So much volume and my hair is looking so healthy and shiny. Very impressed.","{name} did a superb blow dry for me. My usually frizzy hair is looking so smooth and beautiful. The technique is very good.","Very happy with the blow dry done by {name}. My hair had so much volume and stayed looking good the entire day. Excellent job.","Excellent blow dry by {name}. My flat hair looked so full and bouncy after. The products used are also very good quality.","I came here for a blow dry before a family function and {name} made my hair look absolutely beautiful. Very satisfied.","{name} knows exactly how to handle different hair types. My blow dry came out so smooth and glossy. Will definitely come back.","The blow dry done by {name} lasted three full days which I was not expecting at all. Very impressed with the technique.","Very professional blow dry service. {name} styled my hair exactly how I wanted and the result was very elegant and polished.","{name} gave me the best blow dry I have had in Bengaluru. So much shine and volume. My hair looked like a shampoo advertisement.","Superb blow dry experience. {name} is very skilled at using the round brush and the result was very smooth and beautiful.","I am very happy with the blow dry done by {name}. The frizz is completely gone and my hair is looking so healthy and glossy.","The blow dry by {name} is excellent. The scalp massage during washing was very relaxing and the style came out very beautifully.","Very good blow dry done by {name}. My thin hair had so much volume and the result lasted very well throughout the evening.","{name} styled my hair for a party and the blow dry was absolutely stunning. Got so many compliments. Highly recommended.","Excellent blow dry service. {name} is very talented and the result is always very polished and professional looking. Love it.","The blow dry done by {name} transformed my dull and flat hair into something very beautiful. Very happy with the outcome.","{name} is very good at understanding what style will suit your hair type. The blow dry came out exactly right. Very satisfied.","Superb blow dry by {name}. So much body and shine. My hair is looking its absolute best. Will come back every time. Thank you.","Very professional and skilled blow dry by {name}. The result was very elegant and lasted so well. Highly recommended to all.","The blow dry experience at this salon is very good overall. {name} is very experienced and the results are consistently superb."],
+"Facial":["The facial done by {name} was absolutely wonderful. My skin is glowing so beautifully and feeling very hydrated. Very satisfied.","{name} did a superb facial for me. Very thorough extraction and my skin is looking so clear and bright. Highly recommended.","I have been doing the facial here regularly and {name} always gives excellent results. My skin has improved so much since.","Excellent facial experience. {name} customised the treatment based on my skin type and the results were very impressive.","Very relaxing facial done by {name}. The massage techniques were very calming and my skin is looking so radiant after.","{name} is very knowledgeable about skin care. The facial treatment was very targeted and my skin concerns have reduced a lot.","The facial done by {name} gave me an instant glow that lasted for almost one week. Very impressed. Will come back monthly.","I had a very good facial experience with {name}. My congested skin felt so clear and clean after the extraction and mask.","{name} gave very useful skin care advice along with the facial treatment. The results have been very good. 10 on 10.","Superb facial done by {name}. My skin has never looked this bright and even. Many of my colleagues have noticed the glow.","The facial by {name} was very relaxing and the results were very noticeable the next morning. My skin looked so much better.","Very professional facial treatment by {name}. The products used are very good quality and suited my sensitive skin very well.","{name} identified my skin issues correctly and gave a very targeted facial treatment. The improvement has been very visible.","Excellent facial experience at this salon. {name} is very experienced and the results are consistently very good. Love it.","The facial done by {name} is very value for money. My skin is looking so healthy and glowing. Will recommend to all my friends.","{name} did a wonderful job with my facial. The gua sha massage was very relaxing and my skin texture has improved greatly.","Very happy with the facial done by {name}. My pigmentation has reduced and my skin is looking so much more even and bright.","I have been dealing with acne and {name}'s facial treatment has made a very visible difference. Very satisfied with results.","The facial experience with {name} is very good. Very thorough and relaxing. My skin is looking superb. Highly recommended.","Fantastic facial done by {name}. My skin has genuinely improved with regular sessions here. Very professional and skilled."],
+"Nail extensions":["The nail extensions done by {name} are absolutely beautiful. Looking so natural and feeling very strong. Very happy with it.","{name} did a superb job with my nail extensions. The shape is exactly what I wanted and they have lasted very well.","Very satisfied with my nail extensions done by {name}. No lifting at all even after three weeks. Very good quality work.","Excellent nail extension service by {name}. The shape and length are perfect and the surface finish is very smooth.","{name} is very skilled at nail extensions. My nails are looking so natural and elegant. Getting many compliments daily.","I have tried nail extensions at many salons in Bengaluru and {name} does the best quality work by far. Highly recommended.","The nail extensions done by {name} are so durable. I do a lot of work with my hands and they have not broken at all.","{name} understood the exact nail shape I wanted and delivered perfectly. The extensions look so natural and beautiful.","Very professional nail extension service. {name} took proper time with every nail and the result is very polished.","Superb nail extensions by {name}. They feel very light and natural to wear. The surface is perfectly smooth. Love it.","The nail extensions done by {name} have lasted almost a month without any lifting. Very impressed with the technique.","{name} suggested the perfect nail length and shape for my fingers. The result is very flattering. Highly recommended.","I am very happy with my nail extensions from {name}. The finish is very neat and the nails are looking very beautiful.","Excellent nail extension experience. {name} is very patient and thorough. Every nail is perfectly uniform. 10 on 10.","The nail extensions by {name} are very good quality. Still looking fresh and beautiful after many weeks. Very satisfied.","{name} is very skilled and the nail extension process was very comfortable. The results are outstanding. Will come back.","Very happy with the nail extensions done by {name}. My nails are looking so elegant and many people have asked about them.","The nail extensions here are excellent. {name} does very precise and neat work. Very long lasting. Highly recommended.","{name} delivered exactly what I wanted with my nail extensions. Very talented and professional. Love the result so much.","Fantastic nail extensions done by {name}. So natural looking and very strong. Best decision I made. Highly recommended."],
+"Nail art":["The nail art done by {name} is absolutely stunning. So detailed and beautiful. My friends cannot believe it is hand done.","{name} did a superb nail art for me. The precision is amazing and the design came out even better than my reference.","Very impressed with the nail art done by {name}. Such creativity and such steady hands. My nails look like tiny paintings.","Excellent nail art experience. {name} turned my vague idea into something absolutely beautiful. Very talented artist.","The nail art done by {name} is getting so many compliments everywhere I go. People keep asking where I got it done.","{name} is very skilled at nail art. The fine lines and details are so precise. Very happy with the result. 10 on 10.","I showed {name} a reference and they created something even more beautiful than the original. Outstanding nail art.","Very good nail art by {name}. The design is very unique and the colours chosen are so perfect. Love it so much.","{name} put so much care and attention into my nail art. Every single nail is done so beautifully. Highly recommended.","The nail art by {name} is excellent. The floral design is so delicate and the overall look is very elegant and classy.","Superb nail art done by {name}. The geometric design is so clean and precise. The colours combination is perfect.","{name} suggested such a beautiful design for my nail art that I would not have thought of myself. The result is stunning.","Very creative nail art by {name}. People literally stop to look at my nails. The level of detail is very impressive.","I am very happy with the nail art done by {name}. The design lasted very well without chipping. Very good quality.","The nail art experience with {name} is always very fun and the results are always outstanding. Highly recommended to all.","{name} executed my nail art idea with such precision and skill. I am so proud to show off my nails. Thank you.","Excellent nail art by {name}. The ombre design is so beautifully done. My nails are looking absolutely gorgeous.","Very happy with the nail art from {name}. Such a creative and talented artist. The result exceeded my expectations.","The nail art done by {name} is so unique and personalized. They listened to what I wanted and delivered perfectly.","Fantastic nail art by {name}. I have been getting so many enquiries about where I got it done. Absolutely love it."],
+"Gel polish":["The gel polish done by {name} is very neat and precise. Not a single chip even after two and a half weeks. Very impressed.","{name} applied my gel polish so carefully. The finish is very smooth and glossy and the colour is very vibrant. Love it.","Very satisfied with my gel polish done by {name}. Very even application and the colour is lasting so well. Highly recommend.","Excellent gel polish service by {name}. The edges are very clean and the surface is perfectly smooth. Very professional.","{name} helped me choose the perfect colour for my skin tone. The gel polish application is flawless. Very happy customer.","The gel polish done by {name} is very long lasting. Three weeks in and it still looks like I got it done yesterday.","Very good gel polish by {name}. The cuticle preparation was very thorough and the finish is exceptionally neat.","{name} is very meticulous with gel polish application. No flooding near cuticles at all. Very clean and beautiful result.","I have been coming here for gel polish for months now. {name} always delivers very consistent and high quality results.","Superb gel polish experience. {name} took proper time and care with every nail. The result is very polished. 10 on 10.","The gel polish done by {name} is very professional quality. Still looks very fresh after three weeks. Very impressed.","{name} gave very good suggestions for gel polish colour that suited the occasion I was going to. Very satisfied.","Excellent gel polish application by {name}. Very even and smooth finish. My nails are looking very neat and beautiful.","The gel polish by {name} has zero lifting at the edges which I have never experienced at other salons. Outstanding.","Very happy with my gel polish from {name}. The colour is so vibrant and the finish is so neat. Highly recommended.","{name} is very skilled at gel polish. The application is so precise and the result is always very professional.","Superb gel polish by {name}. The colour application is very even and the longevity is excellent. Very satisfied.","I came for a gel polish change and {name} did the removal and application so carefully. Very pleased with the result.","Very consistent quality gel polish from {name} every single time. Rare to find such reliable service. Highly recommend.","The gel polish experience with {name} is always excellent. Same high quality every visit. Very professional salon."],
+"Biotin treatment":["The biotin treatment done by {name} has made a very noticeable difference to my hair. So much less breakage now. Very happy.","{name} explained the biotin treatment very well before starting. The results after even one session are very impressive.","My hair was getting very thin and the biotin treatment by {name} has really helped. More volume and much less shedding.","Very impressed with the biotin treatment done by {name}. My hair is feeling so much stronger and healthier after.","{name} did a superb biotin treatment for me. The scalp massage was very relaxing and the results have been outstanding.","The biotin treatment by {name} is genuinely worth doing. My hair texture has improved so much. Highly recommended.","After the biotin treatment by {name} I have noticed so much less hair fall. My hair is feeling much stronger.","{name} customised the biotin treatment based on my hair concerns. The improvement is very visible. Very satisfied.","Very good biotin treatment experience with {name}. The scalp feels so healthy and my hair is looking much more thick.","The biotin treatment done by {name} has been very effective. My hair stylist also noticed the improvement at my next visit.","{name} is very knowledgeable about hair health and the biotin treatment recommendation was exactly right for my hair.","I was sceptical about the biotin treatment but {name} convinced me and I am so glad. The results are very visible.","Excellent biotin treatment by {name}. The deep massage and application were very thorough. My hair is so much better now.","Very happy with the biotin treatment done by {name}. My hair fall has reduced significantly and hair is looking healthy.","The biotin treatment by {name} is very worth the investment. My hair has genuinely improved in thickness and strength.","{name} did a very thorough biotin treatment. The results have been cumulative and my hair is the best it has been.","Superb biotin treatment experience with {name}. So relaxing and the results are very impressive. Highly recommended.","I have been doing the biotin treatment regularly with {name} and the improvement in my hair health has been outstanding.","The biotin treatment done by {name} has transformed my hair health. Less breakage, more shine and so much more volume.","Very satisfied with the biotin treatment from {name}. My hair is stronger and healthier than it has been in years."],
+"Botox hair treatment":["The botox hair treatment done by {name} has completely transformed my hair. Zero frizz and so much shine. Absolutely love it.","{name} did a superb botox hair treatment. My hair is the smoothest it has ever been. Very impressed with the result.","I came in with very frizzy and unmanageable hair and {name}'s botox treatment has sorted it completely. Very satisfied.","The botox hair treatment by {name} is absolutely worth it. My morning routine has become so much faster. Very happy.","{name} applied the botox treatment very thoroughly. The results have lasted very well and my hair is still frizz free.","Excellent botox hair treatment by {name}. My hair is looking so smooth, shiny and very healthy. Highly recommended.","I have always struggled with frizzy hair in Bengaluru humidity but {name}'s botox treatment has sorted the problem.","{name} explained the whole botox hair treatment process very clearly before starting. The results exceeded my expectations.","Very impressed with the botox hair treatment done by {name}. My hair has never felt this silky and manageable before.","The botox hair treatment by {name} was very relaxing and the results are simply outstanding. My hair looks superb.","I was hesitant about the botox treatment initially but {name} convinced me and it was the best decision I have made.","{name} did a very thorough botox hair treatment. Every section treated properly. The result is smooth and beautiful.","The shine my hair has after the botox treatment by {name} is unbelievable. It catches the light so beautifully.","My hair was very heat damaged and the botox treatment by {name} has restored it so well. Very satisfied with results.","{name} recommended the botox hair treatment and it was exactly what my hair needed. The frizz is completely gone now.","The botox hair treatment experience with {name} was very good. Very relaxing and the results are very long lasting.","Superb botox hair treatment by {name}. My curls have relaxed so beautifully and the shine is incredible. Love it.","{name} is very skilled at the botox hair treatment. Done very precisely and the results have been consistently good.","My hair is looking and feeling the best it ever has after the botox treatment by {name}. Such a wonderful transformation.","The botox hair treatment by {name} is life changing for frizzy hair. Completely smooth, very shiny and so easy to manage."]
+};
+
+// ── Helpers ──
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function getReview(svc, staff, idx) {
+  const pool = reviews[svc] || ["Wonderful experience at this salon! Highly recommend to everyone."];
+  return pool[idx % pool.length].replace(/\{name\}/g, staff);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── Chip rendering ──
+function renderServiceChips() {
+  const c = document.getElementById('service-chips');
+  c.innerHTML = '';
+  state.services.forEach(s => {
+    const el = document.createElement('button');
+    el.className = 'chip' + (state.selectedServices.includes(s) ? ' selected' : '');
+    el.textContent = s;
+    el.onclick = () => toggleSel(state.selectedServices, s, el);
+    c.appendChild(el);
+  });
+}
+
+function renderStaffChips() {
+  const sc = document.getElementById('stylist-chips');
+  const bc = document.getElementById('beautician-chips');
+  sc.innerHTML = ''; bc.innerHTML = '';
+  document.getElementById('stylist-label').style.display = state.stylists.length ? 'block' : 'none';
+  document.getElementById('beautician-label').style.display = state.beauticians.length ? 'block' : 'none';
+  state.stylists.forEach(n => sc.appendChild(makeStaffChip(n)));
+  state.beauticians.forEach(n => bc.appendChild(makeStaffChip(n)));
+}
+
+function makeStaffChip(name) {
+  const el = document.createElement('button');
+  el.className = 'chip' + (state.selectedStaff.includes(name) ? ' selected' : '');
+  el.textContent = name;
+  el.onclick = () => toggleSel(state.selectedStaff, name, el);
+  return el;
+}
+
+function toggleSel(arr, val, el) {
+  const i = arr.indexOf(val);
+  if (i > -1) { arr.splice(i, 1); el.classList.remove('selected'); }
+  else { arr.push(val); el.classList.add('selected'); }
+  checkGenBtn();
+}
+
+function checkGenBtn() {
+  document.getElementById('gen-btn').disabled =
+    state.selectedServices.length === 0 || state.selectedStaff.length === 0;
+}
+
+// ── QR Generation ──
+function generateQR() {
+  state.curIdx = 0;
+  renderQR();
+}
+
+function regenReview() {
+  state.curIdx++;
+  renderQR();
+}
+
+function renderQR() {
+  const svc = pickRandom(state.selectedServices);
+  const staff = pickRandom(state.selectedStaff);
+  state.curReview = getReview(svc, staff, state.curIdx);
+
+  // Meta tags
+  const metaRow = document.getElementById('meta-row');
+  metaRow.innerHTML = '';
+  state.selectedServices.forEach(s => {
+    const t = document.createElement('span');
+    t.className = 'meta-tag';
+    t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.121 14.121L19 19m-7-7 7-7-7 7ZM7 17H3v-4l9.293-9.293a1 1 0 0 1 1.414 0l2.586 2.586a1 1 0 0 1 0 1.414L7 17Z"/></svg> ${s}`;
+    metaRow.appendChild(t);
+  });
+  state.selectedStaff.forEach(s => {
+    const t = document.createElement('span');
+    t.className = 'meta-tag';
+    t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> ${s}`;
+    metaRow.appendChild(t);
+  });
+
+  const pool = reviews[svc] || [];
+  document.getElementById('review-counter').textContent = 'Review ' + (state.curIdx % pool.length + 1) + ' of ' + pool.length;
+  document.getElementById('review-edit').value = state.curReview;
+
+  rebuildQR(state.curReview);
+  document.getElementById('qr-section').style.display = 'block';
+}
+
+// Called when manager edits the review text , rebuilds QR instantly
+function onReviewEdit() {
+  state.curReview = document.getElementById('review-edit').value;
+  rebuildQR(state.curReview);
+}
+
+// Builds QR from any review text (short key if unedited, raw text if edited)
+function rebuildQR(reviewText) {
+  var container = document.getElementById('qr-canvas');
+  container.innerHTML = '';
+  var savedUrl = (localStorage.getItem('salon_url') || '').trim();
+  var base = savedUrl || (location.protocol !== 'file:' ? location.href.split('?')[0].replace(/\/$/, '') : '');
+  if (!base) {
+    container.innerHTML = '<div style="padding:14px;text-align:center;font-size:13px;color:var(--color-text-secondary)">Go to <b>Settings</b> and paste your Netlify URL to enable QR codes.</div>';
+    return;
+  }
+  var url = base + '?r=' + encodeURIComponent(reviewText);
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&ecc=L&data=' + encodeURIComponent(url);
+  var img = document.createElement('img');
+  img.src = qrUrl;
+  img.width = 200;
+  img.height = 200;
+  img.alt = 'QR Code';
+  img.style.display = 'block';
+  img.onerror = function() {
+    container.innerHTML = '<p style="font-size:12px;color:var(--color-text-secondary);padding:8px;text-align:center">Could not load QR. Check your internet connection.</p>';
+  };
+  container.appendChild(img);
+}
+
+// ── Settings ──
+function showSettings() {
+  renderSettingsTags();
+  showScreen('settings-screen');
+}
+
+function renderSettingsTags() {
+  renderTagList('stylist-tag-list', state.stylists, 'stylist');
+  renderTagList('beautician-tag-list', state.beauticians, 'beautician');
+  renderTagList('service-tag-list', state.services, 'service');
+}
+
+function renderTagList(containerId, arr, type) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  arr.forEach((item, i) => {
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.innerHTML = item + ` <button class="tag-del" aria-label="Remove ${item}" onclick="removeItem('${type}',${i})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>`;
+    c.appendChild(tag);
+  });
+}
+
+function removeItem(type, idx) {
+  if (type === 'stylist') state.stylists.splice(idx, 1);
+  else if (type === 'beautician') state.beauticians.splice(idx, 1);
+  else state.services.splice(idx, 1);
+  renderSettingsTags();
+}
+
+function addStaff(type) {
+  const inputId = type === 'stylist' ? 'new-stylist' : 'new-beautician';
+  const input = document.getElementById(inputId);
+  const val = input.value.trim();
+  if (!val) return;
+  if (type === 'stylist') state.stylists.push(val);
+  else state.beauticians.push(val);
+  input.value = '';
+  renderSettingsTags();
+  showToast(val + ' added!');
+}
+
+function addService() {
+  const input = document.getElementById('new-service');
+  const val = input.value.trim();
+  if (!val) return;
+  state.services.push(val);
+  input.value = '';
+  renderSettingsTags();
+  showToast(val + ' added!');
+}
+
+function saveSettings() {
+  // Clean up selections for removed items
+  const allStaff = [...state.stylists, ...state.beauticians];
+  state.selectedServices = state.selectedServices.filter(s => state.services.includes(s));
+  state.selectedStaff = state.selectedStaff.filter(s => allStaff.includes(s));
+  saveStateToStorage();
+  showToast('Settings saved!');
+  showManager();
+}
+
+function showManager() {
+  renderServiceChips();
+  renderStaffChips();
+  checkGenBtn();
+  showScreen('manager-screen');
+}
+
+// ── Customer screen ──
+function showCustomer(review) {
+  state.curReview = review;
+  document.getElementById('cust-review-text').textContent = review;
+  document.getElementById('google-box').style.display = 'none';
+  document.getElementById('own-textarea').style.display = 'none';
+  document.getElementById('own-post-btn').style.display = 'none';
+  showScreen('customer-screen');
+}
+
+function postReview() {
+  navigator.clipboard.writeText(state.curReview)
+    .then(() => showToast('Copied! Now paste it on Google.'))
+    .catch(() => showToast('Tap the link below to open Google.'));
+  document.getElementById('google-box').style.display = 'block';
+  // Try to open directly
+  const a = document.createElement('a');
+  a.href = GOOGLE_URL;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.click();
+}
+
+function postOwn() {
+  const txt = document.getElementById('own-textarea').value.trim();
+  if (!txt) return;
+  navigator.clipboard.writeText(txt)
+    .then(() => showToast('Copied! Now paste it on Google.'))
+    .catch(() => showToast('Tap the link below to open Google.'));
+  document.getElementById('google-box').style.display = 'block';
+  const a = document.createElement('a');
+  a.href = GOOGLE_URL;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.click();
+}
+
+function toggleOwn() {
+  const ta = document.getElementById('own-textarea');
+  const btn = document.getElementById('own-post-btn');
+  const show = ta.style.display !== 'block';
+  ta.style.display = show ? 'block' : 'none';
+  btn.style.display = show ? 'flex' : 'none';
+}
+
+// ── Init ──
+const params = new URLSearchParams(window.location.search);
+if (params.get('r')) {
+  // Direct review text (used when manager edits the review)
+  try {
+    showCustomer(decodeURIComponent(params.get('r')));
+  } catch(e) { showManager(); }
+} else if (params.get('k')) {
+  // Short key (used for unedited reviews)
+  try {
+    const parts = decodeURIComponent(params.get('k')).split('|');
+    const svcIdx = parseInt(parts[0]);
+    const staff = parts[1];
+    const revIdx = parseInt(parts[2]);
+    const svc = defaults.services[svcIdx];
+    const review = getReview(svc, staff, revIdx);
+    showCustomer(review);
+  } catch(e) { showManager(); }
+} else {
+  showManager();
+}
+const _savedUrl = localStorage.getItem('salon_url') || '';
+const _urlInput = document.getElementById('hosted-url');
+if (_urlInput && _savedUrl) _urlInput.value = _savedUrl;
+</script>
+</body>
+</html>
